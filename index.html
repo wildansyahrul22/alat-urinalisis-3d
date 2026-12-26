@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alat urinalisis portabel</title>
+<meta name="claude:search" content="Model 3D interaktif rancangan alat urinalisis portabel dengan sensor warna TCS3200 dan ESP32. Pengunjung memutar model, membuka tutup, mengurai komponen, melihat potongan ruang sensor, dan menjalankan simulasi pembacaan strip dipstik 10 kotak. Tampilan kuning cerah dengan strip berwarna sebagai pengendali. Nama lain: 3D product viewer, urine dipstick reader, exploded view.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#f7c93b,#0c2b2f);--stage2:light-dark(#fbdc78,#16444a);--bg:light-dark(#fff,#081c1f);--ink:light-dark(#0c2b2f,#eef6f4);--soft:light-dark(#4a6367,#a3bcbc);--line:light-dark(#d5dedd,#23474b);--bar:#0c2b2f;--hot:#e4502a;--hot-ink:light-dark(#b83a18,#ff8a66);--chip:light-dark(#ffffffd9,#0a2225d9);--key:light-dark(#0c2b2f,#f7c93b);--key-ink:light-dark(#fff,#0c2b2f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(30px,3.6vw,44px);font-weight:800;letter-spacing:-.015em}
+h3{font-size:19px;font-weight:700;line-height:1.25}
+p{margin:0;max-width:62ch}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.band{padding:clamp(44px,6vw,88px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+
+#model{position:relative;height:min(100svh,940px);min-height:640px;display:flex;flex-direction:column;background:radial-gradient(90% 75% at 55% 48%,var(--stage2),var(--stage) 75%);overflow:hidden}
+#panggung{position:relative;flex:1}
+#panggung canvas,#poster{position:absolute;inset:0;width:100%;height:100%;display:block}
+#panggung canvas{cursor:grab;touch-action:pan-y}#panggung canvas.geser{cursor:grabbing}#panggung canvas.pilih{cursor:pointer}
+#poster{object-fit:contain;mix-blend-mode:multiply;transition:opacity .4s}
+#garis{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#garis path{fill:none;stroke:var(--ink);stroke-width:1.2;opacity:.55}#garis circle{fill:var(--ink)}
+#garis .on path{stroke:var(--hot);opacity:1;stroke-width:2}#garis .on circle{fill:var(--hot)}
+.judul{position:absolute;left:max(5vw,16px);top:clamp(16px,3vw,34px);width:min(400px,calc(100% - 32px));pointer-events:none;z-index:2}
+.judul p{margin-top:10px;max-width:31ch}
+.mode{position:absolute;right:max(5vw,16px);top:clamp(16px,3vw,34px);z-index:3;display:flex;background:var(--chip);border-radius:14px;padding:4px;backdrop-filter:blur(8px)}
+.mode button{min-height:44px;padding:0 16px;border-radius:11px;font-weight:600}
+.mode button[aria-pressed=true]{background:var(--key);color:var(--key-ink)}
+.zoom{position:absolute;right:max(5vw,16px);bottom:16px;z-index:3;display:flex;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:12px;background:var(--chip);display:grid;place-items:center}
+.zoom svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag{position:absolute;z-index:2;min-height:32px;padding:4px 12px;border-radius:10px;background:var(--chip);font-size:14.5px;font-weight:600;white-space:nowrap;transform:translateY(-50%)}
+.tag:hover,.tag.on{background:var(--hot);color:#fff}
+.tag.titik::before{content:"";position:absolute;inset:-12px}
+.tag.titik{width:20px;min-height:20px;padding:0;border-radius:50%;border:3px solid var(--ink);transform:translate(-50%,-50%);font-size:0}
+.tag.titik.on{border-color:#fff}
+#info{position:absolute;left:max(5vw,16px);bottom:16px;z-index:4;width:min(370px,calc(100% - 32px - 160px));background:var(--bg);border-radius:16px;padding:16px 18px;box-shadow:0 10px 30px #0c2b2f33}
+#info[hidden]{display:none}
+#info p{font-size:15.5px;margin-top:6px}#info b{display:block;font-weight:600;font-size:14.5px;margin-top:8px;color:var(--soft)}
+#info button{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:10px;font-size:22px;line-height:1}
+#jarak{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:12px;padding:6px 14px;font-weight:600;font-size:14.5px}
+#jarak[hidden]{display:none}input[type=range]{accent-color:var(--hot);width:min(220px,30vw);height:32px}
+
+.bar{background:var(--bar);color:#fff;padding:14px max(5vw,16px) 16px;display:grid;grid-template-columns:auto minmax(0,1fr) 236px;gap:12px 26px;align-items:center}
+.main{min-height:52px;padding:0 22px;border-radius:14px;background:var(--hot);font-weight:700;display:flex;align-items:center;gap:10px;white-space:nowrap;color:#fff}
+.main:hover{background:#f0623b}.main svg{width:16px;height:16px;fill:currentColor;flex:none}
+.strip{display:flex;gap:clamp(3px,.6vw,8px);background:#fbfbf6;border-radius:8px;padding:6px clamp(6px,1vw,12px);max-width:760px}
+.strip button{flex:1;height:44px;border-radius:5px;position:relative;font-weight:700;font-size:14px;color:#0c2b2f;border:1px solid #0c2b2f26}
+.strip button[data-k="1"]{color:#fff}
+.strip button.lewat::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:3px;background:#0c2b2f;border-radius:2px}
+.strip button[aria-pressed=true]{outline:4px solid var(--hot);outline-offset:1px;z-index:1}
+#baca{display:flex;gap:12px;align-items:center;font-size:14.5px;line-height:1.3}
+#baca i{width:44px;height:44px;border-radius:10px;border:2px solid #fff;flex:none}
+#baca strong{display:block;font-size:16px}
+.catat{grid-column:1/-1;font-size:13.5px;color:#b9cccb;max-width:none}
+
+.kerja{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:32px}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:18px}figcaption{font-size:14.5px;color:var(--soft);margin-top:10px}
+.kerja ol{margin:0;padding:0;list-style:none;counter-reset:n}
+.kerja li{counter-increment:n;display:grid;grid-template-columns:52px 1fr;padding:18px 0;border-top:1px solid var(--line)}
+.kerja li:first-child{border-top:0;padding-top:0}
+.kerja li::before{content:counter(n);font:800 34px/1 "Red Hat Display",sans-serif;color:var(--hot-ink)}
+.kerja li p{margin-top:4px;color:var(--soft)}
+.kuning{background:var(--stage)}
+#daftar{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));column-gap:clamp(24px,5vw,72px)}
+#daftar button{width:100%;text-align:left;padding:15px 0;border-top:1.5px solid color-mix(in srgb,var(--ink) 28%,transparent);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;border-radius:0;height:100%;align-content:start}
+#daftar button:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+#daftar span{font-size:15.5px;grid-column:1/-1;max-width:60ch}#daftar em{font-style:normal;font-weight:600;font-size:14.5px;white-space:nowrap;padding-top:2px}
+.besar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px clamp(16px,4vw,48px);margin-top:32px}
+.besar strong{display:block;font:800 clamp(44px,9vw,112px)/.95 "Red Hat Display",sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.besar span{color:var(--soft)}.besar div>i{display:block;height:10px;border-radius:5px;background:var(--hot);margin:12px 0 8px}
+dl{margin:36px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:clamp(24px,5vw,72px)}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right}
+.tua{background:var(--bar);color:#eef6f4}.tua .dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px clamp(24px,4vw,56px);margin-top:30px}.tua h3{color:#f7c93b}.tua p{margin-top:8px;color:#cfdedc}
+footer{background:var(--bar);color:#b9cccb;padding:0 max(5vw,16px) 36px;font-size:14.5px}footer a{color:#fff;display:inline-block;padding:10px 0;margin-right:22px}
+@media(max-width:900px){.bar{grid-template-columns:auto minmax(0,1fr)}.strip{grid-column:1/-1;grid-row:2;max-width:none}.kerja{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#model{height:auto;min-height:0}#panggung{display:grid;grid-template-rows:auto auto minmax(320px,46svh);flex:none}.judul,.mode{position:relative;inset:auto;margin:20px 16px 0;width:auto}.judul p{font-size:15.5px}.mode{margin-top:14px}.mode button{flex:1;padding:0 4px;font-size:15px}#panggung canvas,#garis,#poster{top:auto;bottom:0;height:max(320px,46svh)}#info{position:absolute;bottom:12px;width:calc(100% - 32px)}#info:not([hidden])~.zoom{display:none}#jarak{bottom:16px;left:16px;right:172px;min-height:44px;transform:none;padding:4px 12px;font-size:13.5px;line-height:1.2}#jarak input{flex:1}.bar{grid-template-columns:minmax(0,1fr);gap:12px}.strip,#baca,.catat{grid-column:1;grid-row:auto}.main{justify-content:center}.gulir{overflow-x:auto;border-radius:18px}.gulir img{width:640px;max-width:none;border-radius:0}}
+@media(max-width:420px){.strip{gap:2px;padding:5px}.strip button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#poster{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<section id="model" aria-label="Model 3D interaktif">
+  <div id="panggung">
+    <img id="poster" src="luar.jpg" alt="Alat urinalisis portabel berwarna putih dan abu kebiruan, dengan layar LCD, tiga tombol, dan baki strip yang ditarik keluar">
+    <svg id="garis" aria-hidden="true"></svg>
+    <div class="judul"><h1>Alat urinalisis portabel</h1><p>Rancangan pembaca strip urin dengan sensor warna TCS3200 dan ESP32. Putar modelnya, klik komponennya, lalu jalankan simulasinya.</p></div>
+    <div class="mode" role="group" aria-label="Cara melihat model"><button data-m="utuh" aria-pressed="true">Utuh</button><button data-m="buka" aria-pressed="false">Terbuka</button><button data-m="urai" aria-pressed="false">Urai</button><button data-m="potong" aria-pressed="false">Potongan</button></div>
+    <div id="info" role="status" hidden><button id="tutupinfo" aria-label="Tutup keterangan">×</button><h3></h3><p></p><b></b></div>
+    <label id="jarak" hidden>Jarak urai <input id="geserurai" type="range" min="10" max="100" value="100"></label>
+    <div class="zoom"><button id="dekat" aria-label="Perbesar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="jauh" aria-label="Perkecil"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="ulang" aria-label="Kembalikan sudut pandang"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div>
+  </div>
+  <div class="bar">
+    <button class="main" id="jalan"><svg viewBox="0 0 16 16"><path d="M3 1l12 7-12 7z"/></svg><span>Jalankan simulasi</span></button>
+    <div class="strip" id="strip" role="group" aria-label="Posisi baki"></div>
+    <div id="baca" aria-live="polite"><i></i><div><strong></strong><span></span></div></div>
+    <p class="catat">Klik kotak mana pun untuk menggeser baki ke posisi itu. P adalah acuan putih, H acuan hitam. Warna strip dan hasil di layar hanya contoh.</p>
+  </div>
+</section>
+
+<section class="band" id="cara"><div class="in">
+  <h2>Sensornya diam, stripnya yang bergeser</h2>
+  <div class="kerja">
+    <figure><div class="gulir"><img src="potongan.jpg" alt="Potongan ruang sensor: LED putih menyinari kotak strip, lensa sensor membaca pantulannya lewat lubang 4 mm dari jarak sekitar 10 mm" loading="lazy" width="1600" height="1000"></div><figcaption>Potongan ruang sensor. Garis putus-putus adalah cahaya LED, panah merah adalah pantulan yang dibaca lensa.</figcaption></figure>
+    <ol>
+      <li><div><h3>Pasang strip</h3><p>Strip yang sudah dicelup diletakkan di alur baki.</p></div></li>
+      <li><div><h3>Baca acuan putih dan hitam</h3><p>Dua acuan ini menjadi batas atas dan bawah, supaya nilai sensor bisa diubah ke rentang RGB 0–255.</p></div></li>
+      <li><div><h3>Baca sepuluh kotak</h3><p>Baki didorong 7 mm setiap langkah dan terkunci pelan di tiap posisi. Tiap kotak punya waktu baca sendiri, sekitar 30–120 detik setelah dicelup.</p></div></li>
+      <li><div><h3>Tampilkan hasil</h3><p>ESP32 menjalankan Neural Network yang mengubah nilai RGB menjadi tingkat tiap parameter, lalu menampilkannya di layar.</p></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band kuning" id="komponen"><div class="in"><h2>Isi alat</h2><p style="margin-top:12px">Pilih satu komponen untuk melihat letaknya di model.</p><ul id="daftar"></ul></div></section>
+
+<section class="band" id="ukuran"><div class="in">
+  <h2>Muat di atas meja kecil</h2>
+  <div class="besar"><div><strong>150</strong><i style="width:100%"></i><span>mm panjang</span></div><div><strong>104</strong><i style="width:69.3%"></i><span>mm lebar</span></div><div><strong>55</strong><i style="width:36.7%"></i><span>mm tinggi</span></div></div>
+  <dl><div><dt>Panjang dengan baki tertutup</dt><dd>162 mm</dd></div><div><dt>Tebal dinding</dt><dd>2,5 mm</dd></div><div><dt>Lubang fokus sensor</dt><dd>4 mm</dd></div><div><dt>Jarak lensa ke kotak strip</dt><dd>± 10 mm</dd></div><div><dt>Jarak antar posisi baca</dt><dd>7 mm</dd></div><div><dt>Alur strip</dt><dd>120,9 × 5,6 mm</dd></div></dl>
+</div></section>
+
+<section class="band tua" id="catatan"><div class="in">
+  <h2>Ini masih rancangan</h2>
+  <div class="dua">
+    <div><h3>Belum pernah dibuat</h3><p>Alat ini belum dicetak atau diuji. Yang sudah diperiksa hanya model komputernya: bagian-bagiannya tidak bertabrakan saat baki digeser.</p></div>
+    <div><h3>Masih berupa usulan</h3><p>Baki yang digeser tangan, layar LCD 16×2, tiga tombol, dan baterai 18650 masih bisa berubah. Kalau LCD membutuhkan 5 V, perlu ditambah modul penaik tegangan.</p></div>
+    <div><h3>Ukur dulu sebelum dicetak</h3><p>Ukuran modul TCS3200 dan strip berbeda antar merek. Jarak antar kotak 7 mm harus dicocokkan dengan strip yang dipakai.</p></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="in"><a href="#model">Model 3D</a><a href="#cara">Cara kerja</a><a href="#komponen">Isi alat</a><a href="#ukuran">Ukuran</a></div></footer>
+<script src="three.min.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
